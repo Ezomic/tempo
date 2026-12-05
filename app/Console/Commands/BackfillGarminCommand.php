@@ -26,14 +26,16 @@ class BackfillGarminCommand extends Command
     {
         $from = $this->option('from');
 
-        if ($from === null) {
+        if (! is_string($from)) {
             $this->error('--from is required, for example --from=2024-01-01.');
 
             return self::FAILURE;
         }
 
-        $start = CarbonImmutable::parse((string) $from)->startOfDay();
-        $end = CarbonImmutable::parse((string) ($this->option('to') ?? 'today'))->startOfDay();
+        $to = $this->option('to');
+
+        $start = CarbonImmutable::parse($from)->startOfDay();
+        $end = CarbonImmutable::parse(is_string($to) ? $to : 'today')->startOfDay();
 
         if ($start->greaterThan($end)) {
             $this->error('--from must be on or before --to.');
