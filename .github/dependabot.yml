@@ -10,3 +10,9 @@ updates:
       github-actions:
         patterns:
           - "*"
+  - package-ecosystem: "pip"
+    directory: "/sidecar"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 5

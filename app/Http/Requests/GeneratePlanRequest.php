@@ -16,7 +16,7 @@ class GeneratePlanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'race_date' => ['required', 'date', 'after:today'],
+            'race_date' => ['required', 'date', 'after:today', 'before_or_equal:+2 years'],
             'sport' => ['required', Rule::enum(Sport::class)],
             'sessions_per_week' => ['required', 'integer', 'between:3,6'],
         ];

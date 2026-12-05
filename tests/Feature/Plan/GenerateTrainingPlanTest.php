@@ -110,3 +110,32 @@ it('rejects a race date in the past', function () {
         ])
         ->assertSessionHasErrors('race_date');
 });
+
+it('rejects a race date more than two years ahead', function (string $raceDate) {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post('/plan/generate', [
+            'race_date' => $raceDate,
+            'sport' => 'run',
+            'sessions_per_week' => 4,
+        ])
+        ->assertSessionHasErrors('race_date');
+
+    expect($user->plannedWorkouts()->count())->toBe(0);
+})->with([
+    'far future' => '9999-12-31',
+    'just past the cap' => fn () => CarbonImmutable::now()->addYears(2)->addDay()->toDateString(),
+]);
+
+it('accepts a race date two years ahead', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post('/plan/generate', [
+            'race_date' => CarbonImmutable::now()->addYears(2)->toDateString(),
+            'sport' => 'run',
+            'sessions_per_week' => 4,
+        ])
+        ->assertSessionHasNoErrors();
+});
