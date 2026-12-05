@@ -40,11 +40,11 @@ class ReprocessActivitiesCommand extends Command
         if ($this->option('user') !== null) {
             $query->where('user_id', $this->option('user'));
         }
-        if ($from !== null) {
-            $query->where('started_at', '>=', CarbonImmutable::parse((string) $from)->startOfDay());
+        if (is_string($from)) {
+            $query->where('started_at', '>=', CarbonImmutable::parse($from)->startOfDay());
         }
-        if ($to !== null) {
-            $query->where('started_at', '<=', CarbonImmutable::parse((string) $to)->endOfDay());
+        if (is_string($to)) {
+            $query->where('started_at', '<=', CarbonImmutable::parse($to)->endOfDay());
         }
 
         $activities = $query->orderBy('started_at')->get();
