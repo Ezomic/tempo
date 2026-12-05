@@ -68,10 +68,15 @@ class FortifyServiceProvider extends ServiceProvider
             );
         });
 
+        // The per-email limit is IP-independent, so spreading requests over many
+        // IPs can neither mail-bomb an address nor farm fresh codes to guess.
         RateLimiter::for('login-code', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower(Payload::toStr($request->input('email'))).'|'.$request->ip());
+            $email = Str::transliterate(Str::lower(Payload::toStr($request->input('email'))));
 
-            return Limit::perMinute(3)->by($throttleKey);
+            return [
+                Limit::perMinute(3)->by($email.'|'.$request->ip()),
+                Limit::perHour(10)->by('email:'.$email),
+            ];
         });
 
         RateLimiter::for('login-code-verify', function (Request $request) {

@@ -29,6 +29,27 @@ it('does not send an email for an unknown address but still redirects the same w
     expect(session('login-code-email'))->toBe('nobody@example.com');
 });
 
+it('limits code requests per email regardless of IP', function () {
+    Mail::fake();
+    User::factory()->create(['email' => 'user@example.com']);
+
+    foreach (range(1, 10) as $i) {
+        $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$i}"])
+            ->post('/login/code', ['email' => 'User@Example.com'])
+            ->assertRedirect(route('login.code.verify'));
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.1.1'])
+        ->post('/login/code', ['email' => 'user@example.com'])
+        ->assertTooManyRequests();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.1.1'])
+        ->post('/login/code', ['email' => 'other@example.com'])
+        ->assertRedirect(route('login.code.verify'));
+
+    Mail::assertSentCount(10);
+});
+
 it('redirects away from the verify page with no pending email', function () {
     $this->get('/login/code/verify')->assertRedirect(route('login.code.create'));
 });
