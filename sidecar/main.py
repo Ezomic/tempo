@@ -401,3 +401,17 @@ def create_workout(body: WorkoutBody, _: None = Depends(require_secret)) -> dict
         raise garmin_http_error(exc) from exc
 
     return {"workout_id": workout_id}
+
+
+@app.delete("/workouts/{workout_id}")
+def delete_workout(
+    workout_id: int, connection_id: str = Query(...), _: None = Depends(require_secret)
+) -> dict[str, Any]:
+    # Deleting the workout also drops its scheduled entries from the Garmin calendar.
+    client = load_client(connection_id)
+    try:
+        client.delete_workout(workout_id)
+    except Exception as exc:
+        raise garmin_http_error(exc) from exc
+
+    return {"status": "ok"}

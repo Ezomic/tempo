@@ -41,4 +41,9 @@ interface GarminClient
      * @param  array{sport: string, name: string, estimated_seconds: int, steps: array<int, array<string, mixed>>}  $workout
      */
     public function pushWorkout(GarminConnection $connection, array $workout, CarbonImmutable $date): string;
+
+    /**
+     * Delete a workout pushed earlier, which also takes it off the Garmin calendar.
+     */
+    public function deleteWorkout(GarminConnection $connection, string $workoutId): void;
 }

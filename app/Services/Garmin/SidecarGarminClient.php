@@ -117,6 +117,14 @@ final readonly class SidecarGarminClient implements GarminClient
         return Payload::toStr($response->json('workout_id'));
     }
 
+    public function deleteWorkout(GarminConnection $connection, string $workoutId): void
+    {
+        $this->request()
+            ->withQueryParameters(['connection_id' => (string) $connection->id])
+            ->delete('/workouts/'.rawurlencode($workoutId))
+            ->throw();
+    }
+
     private function request(): PendingRequest
     {
         return Http::baseUrl($this->baseUrl)

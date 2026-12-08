@@ -105,6 +105,51 @@ class TestDeleteConnection:
         assert path.exists()
 
 
+class FakeGarmin:
+    def __init__(self, error: Exception | None = None):
+        self.deleted: list[int] = []
+        self.error = error
+
+    def delete_workout(self, workout_id: int) -> None:
+        if self.error is not None:
+            raise self.error
+        self.deleted.append(workout_id)
+
+
+class TestDeleteWorkout:
+    def test_deletes_the_workout_for_that_connection(self, client, auth, monkeypatch):
+        fake = FakeGarmin()
+        loaded: list[str] = []
+        monkeypatch.setattr(main, "load_client", lambda cid: loaded.append(cid) or fake)
+
+        response = client.delete("/workouts/123", params={"connection_id": "5"}, headers=auth)
+
+        assert response.status_code == 200
+        assert fake.deleted == [123]
+        assert loaded == ["5"]
+
+    def test_maps_a_garmin_failure(self, client, auth, monkeypatch):
+        from garminconnect import GarminConnectConnectionError
+
+        monkeypatch.setattr(main, "load_client", lambda cid: FakeGarmin(GarminConnectConnectionError("x")))
+
+        response = client.delete("/workouts/123", params={"connection_id": "5"}, headers=auth)
+
+        assert response.status_code == 502
+
+    def test_refuses_a_connection_with_no_session(self, client, auth, tokens_root):
+        response = client.delete("/workouts/123", params={"connection_id": "5"}, headers=auth)
+
+        assert response.status_code == 409
+
+    def test_needs_the_secret(self, client, monkeypatch):
+        fake = FakeGarmin()
+        monkeypatch.setattr(main, "load_client", lambda cid: fake)
+
+        assert client.delete("/workouts/123", params={"connection_id": "5"}).status_code == 401
+        assert fake.deleted == []
+
+
 class TestExtractFit:
     def test_pulls_the_fit_out_of_the_archive(self):
         archive = make_zip({"12345_ACTIVITY.fit": b"FIT-BYTES"})
