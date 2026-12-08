@@ -34,13 +34,7 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $this->currentUser($request)->fill($request->validated());
-
-        if ($this->currentUser($request)->isDirty('email')) {
-            $this->currentUser($request)->email_verified_at = null;
-        }
-
-        $this->currentUser($request)->save();
+        $this->currentUser($request)->update($request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
 
