@@ -10,6 +10,8 @@ concurrency:
   group: production
   cancel-in-progress: false
 
+permissions: {}
+
 jobs:
   deploy:
     name: Deploy
