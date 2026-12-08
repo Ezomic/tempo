@@ -85,6 +85,12 @@ class EmailLoginCodeController extends Controller
 
         $request->session()->forget('login-code-email');
 
+        if ($user->hasEnabledTwoFactorAuthentication()) {
+            $request->session()->put(['login.id' => $user->id, 'login.remember' => false]);
+
+            return to_route('two-factor.login');
+        }
+
         Auth::login($user);
         $request->session()->regenerate();
 
