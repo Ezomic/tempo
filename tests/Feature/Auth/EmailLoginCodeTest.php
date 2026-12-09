@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use PragmaRX\Google2FA\Google2FA;
 
 it('sends a login code to an existing user and redirects to verify', function () {
     Mail::fake();
@@ -60,6 +61,29 @@ it('logs the user in with the correct code', function () {
     $this->withSession(['login-code-email' => 'user@example.com']);
 
     $this->post('/login/code/verify', ['code' => '123456'])
+        ->assertRedirect(route('dashboard'));
+
+    $this->assertAuthenticatedAs($user);
+});
+
+it('asks for the authenticator code before signing in a user with two-factor enabled', function () {
+    $secret = app(Google2FA::class)->generateSecretKey();
+    $user = User::factory()->create([
+        'email' => 'user@example.com',
+        'two_factor_secret' => encrypt($secret),
+        'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
+        'two_factor_confirmed_at' => now(),
+    ]);
+    Cache::put('login-code:user@example.com', ['hash' => Hash::make('123456'), 'attempts' => 0], now()->addMinutes(10));
+    $this->withSession(['login-code-email' => 'user@example.com']);
+
+    $this->post('/login/code/verify', ['code' => '123456'])
+        ->assertRedirect(route('two-factor.login'));
+
+    $this->assertGuest();
+    expect(session('login.id'))->toBe($user->id);
+
+    $this->post(route('two-factor.login.store'), ['code' => app(Google2FA::class)->getCurrentOtp($secret)])
         ->assertRedirect(route('dashboard'));
 
     $this->assertAuthenticatedAs($user);
