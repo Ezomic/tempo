@@ -84,6 +84,8 @@ function fakeGarminClient(): GarminClient
         {
             return '12345';
         }
+
+        public function deleteWorkout(GarminConnection $connection, string $workoutId): void {}
     };
 }
 

@@ -9,6 +9,7 @@ use App\Actions\DowngradeWorkoutAction;
 use App\Actions\GenerateTrainingPlanAction;
 use App\Actions\PushPlannedWorkoutAction;
 use App\Actions\PushWorkoutToGarminAction;
+use App\Actions\RemovePlannedWorkoutAction;
 use App\Concerns\InteractsWithCurrentUser;
 use App\Enums\Intensity;
 use App\Enums\Sport;
@@ -125,20 +126,11 @@ class PlanController extends Controller
         return back()->with('status', 'Sent to your watch.');
     }
 
-    public function destroy(Request $request, PlannedWorkout $plannedWorkout, ChronosClient $chronos): RedirectResponse
+    public function destroy(Request $request, PlannedWorkout $plannedWorkout, RemovePlannedWorkoutAction $remove): RedirectResponse
     {
         abort_unless($plannedWorkout->user_id === $this->currentUser($request)->id, 403);
 
-        $eventId = $plannedWorkout->chronos_event_id;
-        if ($eventId !== null && $eventId !== '' && $chronos->isConfigured()) {
-            try {
-                $chronos->deleteEvent($eventId);
-            } catch (Throwable) {
-                // A calendar hiccup shouldn't block removing the plan.
-            }
-        }
-
-        $plannedWorkout->delete();
+        $remove->handle($plannedWorkout);
 
         return back()->with('status', 'Workout removed.');
     }
@@ -153,7 +145,7 @@ class PlanController extends Controller
         ]);
     }
 
-    public function generate(GeneratePlanRequest $request, GenerateTrainingPlanAction $generator, ChronosClient $chronos): RedirectResponse
+    public function generate(GeneratePlanRequest $request, GenerateTrainingPlanAction $generator, ChronosClient $chronos, RemovePlannedWorkoutAction $remove): RedirectResponse
     {
         $user = $this->currentUser($request);
         $today = CarbonImmutable::now();
@@ -169,7 +161,9 @@ class PlanController extends Controller
         $user->plannedWorkouts()
             ->whereNotNull('generated_at')
             ->whereDate('date', '>=', $today->toDateString())
-            ->delete();
+            ->with('user.garminConnection')
+            ->get()
+            ->each(fn (PlannedWorkout $workout) => $remove->handle($workout));
 
         $manualDates = array_flip($user->plannedWorkouts()
             ->whereNull('generated_at')

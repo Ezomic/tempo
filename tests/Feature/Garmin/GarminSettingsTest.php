@@ -64,6 +64,8 @@ function stubClient(LoginResult $loginResult): GarminClient
         {
             return '1';
         }
+
+        public function deleteWorkout(GarminConnection $connection, string $workoutId): void {}
     };
 }
 
@@ -188,6 +190,8 @@ it('surfaces a generic error instead of a 500 when Garmin sign-in fails', functi
         {
             return '1';
         }
+
+        public function deleteWorkout(GarminConnection $connection, string $workoutId): void {}
     };
     $this->app->instance(GarminClient::class, $throwing);
     $user = User::factory()->create();

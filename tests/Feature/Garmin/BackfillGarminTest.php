@@ -85,6 +85,8 @@ function historyClient(): GarminClient
         {
             return '1';
         }
+
+        public function deleteWorkout(GarminConnection $connection, string $workoutId): void {}
     };
 }
 

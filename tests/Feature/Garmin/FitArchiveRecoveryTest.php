@@ -91,6 +91,8 @@ function fitClient(bool $downloadWorks, bool $returnsEmpty = false): GarminClien
         {
             return '1';
         }
+
+        public function deleteWorkout(GarminConnection $connection, string $workoutId): void {}
     };
 }
 

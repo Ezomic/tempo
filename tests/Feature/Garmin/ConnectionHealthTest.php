@@ -69,6 +69,8 @@ function probingClient(ConnectionStatus|Throwable $outcome): GarminClient
         {
             return '1';
         }
+
+        public function deleteWorkout(GarminConnection $connection, string $workoutId): void {}
     };
 }
 

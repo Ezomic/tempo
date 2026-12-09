@@ -68,6 +68,8 @@ function forgettingClient(bool $sidecarUp = true): GarminClient
         {
             return '1';
         }
+
+        public function deleteWorkout(GarminConnection $connection, string $workoutId): void {}
     };
 }
 

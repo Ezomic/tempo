@@ -75,6 +75,8 @@ function throwingGarminClient(Throwable $e): GarminClient
         {
             throw $this->e;
         }
+
+        public function deleteWorkout(GarminConnection $connection, string $workoutId): void {}
     };
 }
 
