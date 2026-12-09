@@ -1,5 +1,5 @@
 fastapi==0.143.0
-uvicorn[standard]==0.54.0
+uvicorn[standard]==0.55.0
 # All pinned exactly so the venv app-deploy builds per release cannot drift from the one
 # tested in CI; Dependabot proposes bumps. garminconnect wraps an API Garmin does not document, so a bump is a
 # behaviour change against a live service and belongs in its own ticket, not in a
