@@ -1,4 +1,4 @@
-fastapi==0.143.0
+fastapi==0.165.0
 uvicorn[standard]==0.54.0
 # All pinned exactly so the venv app-deploy builds per release cannot drift from the one
 # tested in CI; Dependabot proposes bumps. garminconnect wraps an API Garmin does not document, so a bump is a
